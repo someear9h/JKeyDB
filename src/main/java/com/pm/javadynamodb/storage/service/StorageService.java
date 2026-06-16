@@ -1,10 +1,11 @@
 package com.pm.javadynamodb.storage.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.pm.javadynamodb.api.exception.TableNotFoundException;
+import com.pm.javadynamodb.exception.TableAlreadyExistsException;
 import com.pm.javadynamodb.core.model.Item;
 import com.pm.javadynamodb.core.model.Key;
 import com.pm.javadynamodb.core.model.Table;
+import com.pm.javadynamodb.exception.TableNotFoundException;
 import com.pm.javadynamodb.storage.wal.OperationType;
 import com.pm.javadynamodb.storage.wal.WALEntry;
 import jakarta.annotation.PostConstruct;
@@ -103,7 +104,8 @@ public class StorageService {
         Table table = tables.get(tableName);
 
         if(table == null) {
-            throw new TableNotFoundException("Table " + tableName + " not found");
+            String message = String.format("Table '%s' not found", tableName);
+            throw new TableNotFoundException(message);
         }
 
         return table;
@@ -117,14 +119,15 @@ public class StorageService {
             tables.put(tableName, new Table(tableName, partitionKeyName, sortKeyName));
             System.out.println("Table '" + tableName + "' created successfully.");
         } else {
-            System.out.println("Table '" + tableName + "' already exists.");
+            String message = String.format("A table with name '%s' already exists", tableName);
+            throw new TableAlreadyExistsException(message);
         }
     }
 
     public void deleteTable(String tableName) {
         if(!tables.containsKey(tableName)) {
-            System.out.printf("Table %s does not exist!\n", tableName);
-            return;
+            String message = String.format("Table '%s' not found", tableName);
+            throw new TableNotFoundException(message);
         }
         walService.log(WALEntry.forTableDeletion(tableName));
         performDeleteTable(tableName);
