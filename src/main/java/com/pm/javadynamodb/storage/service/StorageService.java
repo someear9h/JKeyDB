@@ -1,6 +1,8 @@
 package com.pm.javadynamodb.storage.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.pm.javadynamodb.exception.PartitionKeyMissingException;
+import com.pm.javadynamodb.exception.SortKeyMissingException;
 import com.pm.javadynamodb.exception.TableAlreadyExistsException;
 import com.pm.javadynamodb.core.model.Item;
 import com.pm.javadynamodb.core.model.Key;
@@ -145,12 +147,14 @@ public class StorageService {
         String pkName = table.getPartitionKeyName();
 
         if(item.getAttributes().get(pkName) == null) {
-            throw new IllegalArgumentException("Item is missing partition key " + pkName);
+            throw new PartitionKeyMissingException("Item is missing partition key " + pkName);
         }
 
+        // is sort key optional? At the table level, yes.
+        // At the item level, no — if the table defines one.
         String skName = table.getSortKeyName();
         if(skName != null && item.getAttributes().get(skName) == null) {
-            throw new IllegalArgumentException("Item is missing sort key " + skName);
+            throw new SortKeyMissingException("Item is missing sort key " + skName);
         }
 
         walService.log(WALEntry.forItem(OperationType.PUT_ITEM, tableName, item));

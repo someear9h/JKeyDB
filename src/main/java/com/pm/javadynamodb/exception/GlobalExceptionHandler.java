@@ -27,4 +27,22 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(errors);
     }
+
+    @ExceptionHandler(PartitionKeyMissingException.class)
+    public ResponseEntity<Map<String, String>> handlePartitionKeyMissingException(
+            PartitionKeyMissingException ex) {
+        Map<String, String> errors = new HashMap<>();
+        errors.put("error", ex.getMessage());
+
+        return ResponseEntity.badRequest().body(errors);
+    }
+
+    @ExceptionHandler(SortKeyMissingException.class)
+    public ResponseEntity<Map<String, String>> handleSortKeyMissingException(
+            SortKeyMissingException ex) {
+        Map<String, String> errors = new HashMap<>();
+        errors.put("error", ex.getMessage());
+
+        return ResponseEntity.badRequest().body(errors);
+    }
 }
